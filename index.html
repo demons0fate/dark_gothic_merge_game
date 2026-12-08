@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>СКЛЕП СЛИЯНИЯ</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- CLEAN TOP HUD (4 PILLS + PAUSE) -->
+    <header class="hud-bar">
+      <div class="hud-group">
+        <div class="hud-pill hud-floor" id="hud-floor">ЭТ. 1 · 1/8</div>
+        <div class="hud-pill" title="Золото">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#d9a44a" stroke="#050507" stroke-width="2.2"/><circle cx="12" cy="12" r="5" fill="none" stroke="#6e4710" stroke-width="1.5"/></svg>
+          <span id="hud-gold">0</span>
+        </div>
+        <div class="hud-pill" title="Энергия">
+          <svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" fill="#e88b2e" stroke="#050507" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span id="hud-energy">25/25</span>
+        </div>
+        <div class="hud-pill" id="hud-torch-pill" title="Свет факела">
+          <svg viewBox="0 0 24 24"><path d="M12 2c2.5 3.5 5 6.2 5 9.5a5 5 0 0 1-10 0C7 8.2 9.5 5.5 12 2z" fill="#e88b2e" stroke="#050507" stroke-width="2"/><path d="M12 8c1.2 1.8 2 3.2 2 4.5a2 2 0 0 1-4 0c0-1.3.8-2.7 2-4.5z" fill="#fff0c2"/></svg>
+          <span id="hud-torch">100%</span>
+        </div>
+      </div>
+      <button class="hud-btn" id="btn-pause" aria-label="Меню">
+        <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" fill="none" stroke="#e2d5bf" stroke-width="2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="#d9a44a" stroke-width="1.8"/></svg>
+      </button>
+    </header>
+
+    <!-- WORKSPACE -->
+    <main class="workspace">
+      <!-- SPACIOUS DUNGEON STAGE -->
+      <section class="corridor-col">
+        <div class="minimap-wrap" id="minimap-wrap"></div>
+
+        <div class="corridor-stage biome-1" id="corridor-stage">
+          <!-- Parallax Stone Corridor -->
+          <div class="parallax-bg" id="parallax-bg">
+            <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <radialGradient id="sconceG" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#e88b2e" stop-opacity="0.5"/>
+                  <stop offset="60%" stop-color="#a85514" stop-opacity="0.12"/>
+                  <stop offset="100%" stop-color="#050507" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <rect width="400" height="240" fill="#100e16"/>
+              <path d="M0 240V58C0 14 70 0 200 0s200 14 200 58v182H0z" fill="#181521" stroke="#050507" stroke-width="3"/>
+              <path d="M44 240V84C44 44 108 26 200 26s156 18 156 58v156" fill="#12101a" stroke="#050507" stroke-width="3"/>
+              <path d="M100 240V110C100 76 142 60 200 60s100 16 100 50v130" fill="#0b0910" stroke="#050507" stroke-width="3"/>
+              <g stroke="#050507" stroke-width="1.5" opacity="0.72">
+                <path d="M0 192h400M50 192l-16 48M130 192l-6 48M200 192v48M270 192l6 48M350 192l16 48"/>
+              </g>
+              <rect y="192" width="400" height="48" fill="#1a1724" opacity="0.65"/>
+              <circle cx="72" cy="92" r="56" fill="url(#sconceG)"/>
+              <circle cx="328" cy="92" r="56" fill="url(#sconceG)"/>
+              <path d="M69 98h6l-1 18h-4zM325 98h6l-1 18h-4z" fill="#2c2836" stroke="#050507" stroke-width="1.5"/>
+              <path d="M72 80c3 5 4 9 0 17-4-8-3-12 0-17zM328 80c3 5 4 9 0 17-4-8-3-12 0-17z" fill="#e88b2e" stroke="#050507" stroke-width="1.2"/>
+            </svg>
+            <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
+              <rect width="400" height="240" fill="#100e16"/>
+              <path d="M0 240V58C0 14 70 0 200 0s200 14 200 58v182H0z" fill="#181521" stroke="#050507" stroke-width="3"/>
+              <path d="M44 240V84C44 44 108 26 200 26s156 18 156 58v156" fill="#12101a" stroke="#050507" stroke-width="3"/>
+              <path d="M100 240V110C100 76 142 60 200 60s100 16 100 50v130" fill="#0b0910" stroke="#050507" stroke-width="3"/>
+              <rect y="192" width="400" height="48" fill="#1a1724" opacity="0.65"/>
+              <circle cx="72" cy="92" r="56" fill="url(#sconceG)"/>
+              <circle cx="328" cy="92" r="56" fill="url(#sconceG)"/>
+            </svg>
+          </div>
+
+          <div class="dust-layer" id="dust-layer"></div>
+          <div class="torch-vignette" id="torch-vignette"></div>
+          <div class="torch-flare-fx" id="torch-flare-fx"></div>
+          <div class="damage-flash" id="damage-flash"></div>
+          <div class="stage-fade" id="stage-fade"></div>
+
+          <!-- Compact First-Time Tutorial Banner -->
+          <div class="tut-banner" id="tut-banner">
+            <div class="tut-content">
+              <span class="tut-step-badge" id="tut-step-badge">1/4</span>
+              <span class="tut-text" id="tut-text"></span>
+            </div>
+            <div class="tut-actions">
+              <button class="tut-btn primary" id="tut-ok" style="display:none;">В бой!</button>
+              <button class="tut-btn" id="tut-skip">Пропустить</button>
+            </div>
+          </div>
+
+          <!-- In-Stage Breather Bar (when Energy == 0 in Combat) -->
+          <div class="breather-bar" id="breather-bar">
+            <button class="breather-btn" id="btn-breather">
+              <svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" fill="#e88b2e" stroke="#050507" stroke-width="2"/></svg>
+              Перевести дух (+8 · -2 тика)
+            </button>
+            <button class="breather-btn ad-btn" id="btn-ad-energy">
+              <svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20" fill="#d9a44a" stroke="#050507" stroke-width="1.8"/></svg>
+              +15 · 0 тиков
+            </button>
+          </div>
+
+          <!-- 100% Blind Archways / Boss Gate -->
+          <div class="archways-layer" id="archways-layer"></div>
+
+          <!-- Slash FX -->
+          <svg class="slash-fx" id="slash-fx" viewBox="0 0 100 100">
+            <path d="M12 88 C32 58, 56 34, 92 8 C74 36, 48 64, 20 94 Z" fill="#ffffff" stroke="#050507" stroke-width="3"/>
+            <path d="M22 92 C44 64, 66 42, 95 18 C72 48, 50 72, 28 96 Z" fill="#e33e3e" stroke="#050507" stroke-width="2"/>
+          </svg>
+
+          <!-- Entities -->
+          <div class="scene-entities" id="scene-entities">
+            <div class="entity-slot" id="hero-slot">
+              <div class="drop-tooltip" id="hero-tooltip">ЛЕЧЕНИЕ</div>
+              <div class="hero-torch-aura" id="hero-torch-aura"></div>
+              <div class="hero-torch-holder" id="hero-torch-holder">
+                <svg viewBox="0 0 26 44">
+                  <path d="M11 25 H15 L14 42 H12 Z" fill="#593a24" stroke="#050507" stroke-width="1.8"/>
+                  <rect x="9.5" y="23" width="7" height="3" rx="1" fill="#3a3447" stroke="#050507" stroke-width="1.4"/>
+                  <g class="hero-torch-flame" id="hero-torch-flame">
+                    <path d="M13 3 C18 11, 20 17, 13 24 C6 17, 8 11, 13 3 Z" fill="#e88b2e" stroke="#050507" stroke-width="1.6"/>
+                    <path d="M13 10 C15.8 14.5, 16.5 18, 13 22 C9.5 18, 10.2 14.5, 13 10 Z" fill="#fff2b8"/>
+                  </g>
+                  <g class="hero-torch-embers">
+                    <circle cx="11" cy="20" r="1.4" fill="#ff7b29"/>
+                    <circle cx="15" cy="16" r="1.2" fill="#94887a"/>
+                    <circle cx="13" cy="11" r="1.6" fill="#6b6278"/>
+                  </g>
+                </svg>
+              </div>
+              <div class="sprite-box" id="hero-sprite"></div>
+              <div class="unit-bars">
+                <div class="unit-head">
+                  <span id="hero-name">Крестоносец</span>
+                  <span class="status-tags">
+                    <span class="tag-armor" id="hero-armor-tag"></span>
+                    <span class="tag-crit" id="hero-crit-tag"></span>
+                  </span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill bar-hp" id="hero-hp-bar" style="width:100%;"></div>
+                  <div class="bar-txt" id="hero-hp-txt">52/52</div>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill bar-stress" id="hero-stress-bar" style="width:0%;"></div>
+                  <div class="bar-txt" id="hero-stress-txt">Стресс: 0%</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="entity-slot" id="right-slot">
+              <div class="drop-tooltip" id="right-tooltip">АТАКА</div>
+
+              <!-- Enemy Action Countdown -->
+              <div class="enemy-countdown" id="enemy-countdown">
+                <span class="cd-label" id="cd-label">Удар через 6</span>
+                <div class="cd-pips" id="cd-pips"></div>
+              </div>
+
+              <!-- Persistent Visual Event Request Card -->
+              <div class="event-card" id="event-card"></div>
+
+              <div class="sprite-box" id="right-sprite"></div>
+              <div class="unit-bars" id="right-bars">
+                <div class="unit-head">
+                  <span id="right-name">Скелет-страж</span>
+                  <span class="status-tags">
+                    <span class="tag-poison" id="enemy-poison-tag"></span>
+                    <span style="color:#ff9494;" id="enemy-dmg-tag"></span>
+                  </span>
+                </div>
+                <div class="bar-track" id="enemy-hp-wrap">
+                  <div class="bar-fill bar-hp" id="enemy-hp-bar" style="width:100%;"></div>
+                  <div class="bar-txt" id="enemy-hp-txt">34/34</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BIOME & 3 RELIC SLOTS STRIP -->
+        <div class="relic-strip">
+          <span class="biome-badge" id="biome-badge">Катакомбы</span>
+          <div class="relic-slots" id="relic-slots"></div>
+          <div class="relic-popover" id="relic-popover">
+            <div class="relic-pop-title" id="relic-pop-title"></div>
+            <div class="relic-pop-desc" id="relic-pop-desc"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5x5 MERGE BOARD COLUMN -->
+      <section class="board-col">
+        <div class="merge-board" id="merge-board"></div>
+      </section>
+    </main>
+
+    <div class="drag-ghost" id="drag-ghost"></div>
+
+    <!-- CAMP HUB MODAL (ONLY BETWEEN RUNS) -->
+    <div class="modal-overlay open" id="modal-camp-hub">
+      <div class="gothic-modal">
+        <div class="modal-head">
+          <h2 class="modal-title">ЛАГЕРЬ У КОСТРА</h2>
+          <div class="hud-pill" style="border-color:var(--gold-dim); color:var(--gold);">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#d9a44a" stroke="#050507" stroke-width="2.2"/></svg>
+            <span id="camp-gold">0</span>
+          </div>
+        </div>
+        <div class="camp-meta-bar">
+          <span id="camp-status" style="color:var(--gold);">Кампания: Этаж 1/3</span>
+          <span id="camp-record" style="color:var(--parchment-dim);">Рекорд: Эт. 1</span>
+        </div>
+        <div class="section-label">Выбор класса</div>
+        <div class="class-cards" id="class-cards"></div>
+        <div class="section-label">Улучшения лагеря</div>
+        <div id="camp-upgrades-list" style="display:flex; flex-direction:column; gap:7px;"></div>
+        <div class="camp-sticky-footer">
+          <button class="btn-primary" id="btn-start-descent">Спуститься в Склеп</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE MODAL -->
+    <div class="modal-overlay" id="modal-pause">
+      <div class="gothic-modal">
+        <div class="modal-head">
+          <h2 class="modal-title">ПАУЗА</h2>
+          <button class="btn-secondary" id="btn-close-pause">Продолжить</button>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 10px; background:rgba(6,5,10,0.6); border:1.5px solid #2e293b; border-radius:6px;">
+          <span style="font-family:var(--font-serif); font-size:13px; font-weight:700;">Звуковые эффекты</span>
+          <button class="btn-secondary" id="btn-pause-sound">Вкл</button>
+        </div>
+        <div class="section-label">Реликвии в этом спуске</div>
+        <div id="pause-relics-list" style="display:flex; flex-direction:column; gap:6px; font-size:11.5px; color:var(--parchment-dim);"></div>
+        <button class="btn-secondary" id="btn-replay-tut">Пройти обучение заново</button>
+        <div id="retreat-box" style="display:flex; flex-direction:column; gap:6px;">
+          <button class="btn-danger" id="btn-retreat-ask">Отступить в Лагерь</button>
+          <div id="retreat-confirm" style="display:none; gap:6px;">
+            <button class="btn-secondary" id="btn-retreat-cancel" style="flex:1;">Отмена</button>
+            <button class="btn-danger" id="btn-retreat-yes" style="flex:1;">Завершить спуск</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOSS TROPHY MODAL -->
+    <div class="modal-overlay" id="modal-trophy">
+      <div class="gothic-modal">
+        <div class="modal-head">
+          <h2 class="modal-title">ТРОФЕЙ БОССА</h2>
+        </div>
+        <p id="trophy-sub" style="margin:0; font-size:12px; color:var(--parchment-dim);">Выбери 1 из 3 реликвий на весь спуск:</p>
+        <div class="trophy-cards" id="trophy-cards"></div>
+        <button class="btn-ad" id="btn-ad-double-boss">Удвоить золото за босса (Реклама)</button>
+      </div>
+    </div>
+
+    <!-- CAMPAIGN VICTORY MODAL -->
+    <div class="modal-overlay" id="modal-victory">
+      <div class="gothic-modal" style="text-align:center; border-color:var(--gold);">
+        <div style="font-size:11px; letter-spacing:2px; color:var(--gold); text-transform:uppercase;">Триумф во тьме</div>
+        <h2 class="modal-title" style="font-size:23px;">СКЛЕП ПОКОРЁН!</h2>
+        <p style="margin:4px 0 8px; font-size:13px; color:var(--parchment); line-height:1.45;">
+          Архилич Бездны повержен! Ты получил <b>+80 золота</b>. Впереди открыта Бесконечная Бездна для новых рекордов.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button class="btn-primary" id="btn-vic-endless">В Бесконечную Бездну (Этаж 4)</button>
+          <button class="btn-secondary" id="btn-vic-camp">С триумфом в Лагерь</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESOLVE TEST MODAL -->
+    <div class="modal-overlay" id="modal-resolve">
+      <div class="gothic-modal" style="text-align:center; border-color:var(--gold);">
+        <div style="font-size:11px; letter-spacing:2px; color:var(--parchment-dim); text-transform:uppercase;">Испытание воли</div>
+        <h2 class="modal-title" id="resolve-title" style="font-size:24px;">ЖЕЛЕЗНАЯ ВОЛЯ</h2>
+        <p id="resolve-desc" style="margin:4px 0 10px; font-size:13px; line-height:1.4;"></p>
+        <button class="btn-primary" id="btn-close-resolve">Продолжить</button>
+      </div>
+    </div>
+
+    <!-- DEFEAT MODAL (NO CLOSE WITHOUT REVIVE OR CAMP) -->
+    <div class="modal-overlay" id="modal-end">
+      <div class="gothic-modal" style="text-align:center; border-color:var(--crimson-bright);">
+        <h2 class="modal-title" style="font-size:22px; color:var(--crimson-bright);">ПАЛ ВО ТЬМЕ</h2>
+        <p id="end-desc" style="margin:4px 0 10px; font-size:13px; color:var(--parchment-dim); line-height:1.45;"></p>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button class="btn-ad" id="btn-end-revive">Восстать (50% HP · 100% Свет · Реклама)</button>
+          <button class="btn-primary" id="btn-end-camp">Вернуться в Лагерь</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- REWARDED AD SDK STUB OVERLAY -->
+    <div class="modal-overlay" id="modal-ad" style="z-index:150;">
+      <div class="gothic-modal" style="text-align:center; max-width:340px; border-color:var(--eldritch);">
+        <div style="font-size:10px; letter-spacing:1.8px; color:var(--parchment-dim); text-transform:uppercase;">Рекламный ролик (SDK)</div>
+        <h3 class="modal-title" id="ad-label" style="font-size:15px;">Получение награды…</h3>
+        <div class="ad-bar-track"><div class="ad-bar-fill" id="ad-bar-fill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="art.js"></script>
+  <script src="sound.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
