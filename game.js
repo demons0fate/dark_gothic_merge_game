@@ -74,7 +74,9 @@
   }
 
   // --- REWARDED AD SDK STUB ---
+  let adPlaying = false;
   function showRewardedAd(label, onReward) {
+    if (adPlaying) return;
     const modal = $('modal-ad');
     const fill = $('ad-bar-fill');
     const lbl = $('ad-label');
@@ -82,6 +84,7 @@
       if (typeof onReward === 'function') onReward();
       return;
     }
+    adPlaying = true;
     lbl.textContent = label;
     fill.style.transition = 'none';
     fill.style.width = '0%';
@@ -90,6 +93,7 @@
     fill.style.transition = 'width 1.45s linear';
     fill.style.width = '100%';
     setTimeout(() => {
+      adPlaying = false;
       modal.classList.remove('open');
       if (typeof onReward === 'function') onReward();
     }, 1500);
@@ -129,6 +133,7 @@
   };
 
   let tutorial = { active: false, step: 0 };
+  let runToken = 0;
 
   function pickRand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
   function hasRelic(id) { return state.relics.includes(id); }
@@ -222,9 +227,30 @@
     state.visited = { '0_0': true };
   }
 
+  function resetCombatFx() {
+    state.heroPose = 'idle';
+    state.enemyPose = 'idle';
+    const heroSpr = $('hero-sprite');
+    const rightSpr = $('right-sprite');
+    const stage = $('corridor-stage');
+    const flash = $('damage-flash');
+    const fade = $('stage-fade');
+    const bg = $('parallax-bg');
+    const appEl = $('app');
+    if (heroSpr) heroSpr.classList.remove('lunge-right', 'hit-red', 'walking', 'face-left');
+    if (rightSpr) rightSpr.classList.remove('lunge-left', 'hit-white', 'flinch-light');
+    if (stage) stage.classList.remove('zoom-hit');
+    if (flash) flash.classList.remove('on');
+    if (fade) fade.classList.remove('on');
+    if (bg) bg.classList.remove('walk-left', 'walk-right');
+    if (appEl) appEl.classList.remove('shake-screen');
+  }
+
   function openCampHub() {
+    runToken += 1;
     state.inRun = false;
     state.busy = false;
+    resetCombatFx();
     document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
     renderCampHub();
     const hub = $('modal-camp-hub');
@@ -232,6 +258,8 @@
   }
 
   function startRun(clsId) {
+    runToken += 1;
+    resetCombatFx();
     state.inRun = true;
     state.cls = sanitizeClassId(clsId);
     meta.lastClass = state.cls;
@@ -433,6 +461,7 @@
 
   function chooseArchway(side) {
     if (state.busy || state.roomState !== 'cleared') return;
+    const myToken = runToken;
     state.busy = true;
     state.roomState = 'walking';
 
@@ -453,9 +482,10 @@
 
     sfx.step();
     setTimeout(() => sfx.step(), 220);
-    setTimeout(() => { if (fade) fade.classList.add('on'); }, 320);
+    setTimeout(() => { if (myToken === runToken && fade) fade.classList.add('on'); }, 320);
 
     setTimeout(() => {
+      if (myToken !== runToken) return;
       if (bg) bg.classList.remove('walk-left', 'walk-right');
       state.busy = false;
 
@@ -622,11 +652,16 @@
   }
 
   function mergeOrMove(fromIdx, toIdx) {
-    if (fromIdx === toIdx || GEN_SLOTS[toIdx]) return;
-    if (state.shadowed[fromIdx] || state.shadowed[toIdx]) return;
+    if (fromIdx === toIdx || GEN_SLOTS[toIdx] || state.shadowed[fromIdx] || state.shadowed[toIdx]) {
+      renderBoard();
+      return;
+    }
     const src = state.board[fromIdx];
     const dst = state.board[toIdx];
-    if (!src || src.webbed) return;
+    if (!src || src.webbed) {
+      renderBoard();
+      return;
+    }
 
     // Dragging any Light item onto a Webbed tile burns away the web (0 ticks!)
     if (src.chain === 'light' && dst && dst.webbed) {
@@ -697,24 +732,41 @@
       state.board[fromIdx] = dst;
       state.selectedIdx = toIdx;
       renderBoard();
+    } else {
+      renderBoard();
     }
   }
 
   function applyItem(idx, targetSide = 'auto') {
-    if (state.busy || state.shadowed[idx]) return;
+    if (state.busy || state.shadowed[idx]) {
+      renderBoard();
+      return;
+    }
     const item = state.board[idx];
-    if (!item || item.webbed) return;
+    if (!item || item.webbed) {
+      renderBoard();
+      return;
+    }
 
     if (targetSide === 'right' && state.roomState === 'curio' && state.curio) {
       if (handleCurioDrop(idx, item)) return;
+      sfx.locked();
+      sayComic('hero', '«Этот предмет сюда не подходит.»');
+      renderBoard();
+      return;
     }
 
     if (item.chain === 'attack') {
+      if (targetSide === 'hero') {
+        renderBoard();
+        return;
+      }
       if (state.roomState === 'curio' && state.curio) {
         if (handleCurioDrop(idx, item)) return;
       }
       if (state.roomState !== 'battle' || !state.enemy) {
         sayComic('hero', '«Здесь не в кого бить.»');
+        renderBoard();
         return;
       }
       state.board[idx] = null;
@@ -722,9 +774,6 @@
       if (tutorial.active && tutorial.step === 1) advanceTutorial(2);
       performAttack(item);
     } else if (item.chain === 'heal') {
-      if (targetSide === 'right' && state.roomState === 'curio' && state.curio) {
-        if (handleCurioDrop(idx, item)) return;
-      }
       const info = getItemInfo('heal', item.lvl);
       state.board[idx] = null;
       state.selectedIdx = null;
@@ -735,9 +784,6 @@
       renderAll();
       tickEnemyCountdown(1);
     } else if (item.chain === 'light') {
-      if (targetSide === 'right' && state.roomState === 'curio' && state.curio) {
-        if (handleCurioDrop(idx, item)) return;
-      }
       const info = getItemInfo('light', item.lvl);
       state.board[idx] = null;
       state.selectedIdx = null;
@@ -746,6 +792,7 @@
       if (state.cls === 'necromancer') {
         state.energy = Math.min(state.maxEnergy, state.energy + 6);
         state.critGuaranteed = true;
+        clearAllShadows(true);
         sfx.eldritch();
         spawnFloat('+6 ЭНЕРГ · КРИТ ×2!', '26%', '30%', '#9459ff', false);
         sayComic('hero', pickRand(CLASSES.necromancer.lines.passive), 'eldritch-bubble');
@@ -889,6 +936,7 @@
 
   // --- COMBAT EXECUTION ---
   function performAttack(item) {
+    const myToken = runToken;
     state.busy = true;
     const info = getItemInfo('attack', item.lvl);
     let dmg = info.dmg * getDmgMult();
@@ -927,6 +975,7 @@
     else sfx.slash(isCrit);
 
     setTimeout(() => {
+      if (myToken !== runToken) return;
       if (slash) {
         slash.classList.remove('active');
         void slash.offsetWidth;
@@ -953,6 +1002,7 @@
     }, 90);
 
     setTimeout(() => {
+      if (myToken !== runToken) return;
       state.heroPose = 'idle';
       if (heroSpr) heroSpr.classList.remove('lunge-right');
       if (rightSpr) rightSpr.classList.remove('hit-white');
@@ -989,6 +1039,7 @@
       }
     }
 
+    const myToken = runToken;
     state.busy = true;
     e.cd = e.maxCd;
 
@@ -1015,6 +1066,7 @@
     sfx.hit();
 
     setTimeout(() => {
+      if (myToken !== runToken) return;
       if (heroSpr) heroSpr.classList.add('hit-red');
       if (flash) flash.classList.add('on');
       const appEl = $('app');
@@ -1032,6 +1084,7 @@
     }, 90);
 
     setTimeout(() => {
+      if (myToken !== runToken) return;
       state.enemyPose = 'idle';
       if (rightSpr) {
         rightSpr.classList.remove('lunge-left');
@@ -1068,16 +1121,21 @@
       sayComic('hero', '«Босс пал! Впереди новый путь!»');
       markRoomCleared();
 
+      const myToken = runToken;
       if (state.floor === 3 && !meta.campaignCleared) {
         meta.campaignCleared = true;
         meta.gold += 80;
         saveMeta();
         setTimeout(() => {
+          if (myToken !== runToken) return;
           const vm = $('modal-victory');
           if (vm) vm.classList.add('open');
         }, 380);
       } else {
-        setTimeout(() => openBossTrophyModal(), 360);
+        setTimeout(() => {
+          if (myToken !== runToken) return;
+          openBossTrophyModal();
+        }, 360);
       }
     } else {
       markRoomCleared();
@@ -1916,7 +1974,11 @@
       meta.gold += state.lastBossGold;
       saveMeta();
       sfx.coin();
-      openBossTrophyModal();
+      const adBtn = $('btn-ad-double-boss');
+      if (adBtn) {
+        adBtn.disabled = true;
+        adBtn.textContent = 'Золото за босса удвоено ✓';
+      }
       renderHUD();
     });
   });

@@ -212,15 +212,17 @@
     </svg>`;
   }
 
+  let shadowUid = 0;
   function getShadowSVG() {
+    const gid = `shMist_${++shadowUid}`;
     return `<svg viewBox="0 0 48 48">
       <defs>
-        <radialGradient id="shMist" cx="50%" cy="50%" r="50%">
+        <radialGradient id="${gid}" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stop-color="#1b102b" stop-opacity="0.96"/>
           <stop offset="100%" stop-color="#050408" stop-opacity="0.98"/>
         </radialGradient>
       </defs>
-      <path d="M6 34 C4 20, 12 8, 24 8 C36 8, 44 18, 42 32 C40 42, 30 44, 24 42 C16 44, 8 42, 6 34 Z" fill="url(#shMist)" stroke="#4c2c73" stroke-width="1.5"/>
+      <path d="M6 34 C4 20, 12 8, 24 8 C36 8, 44 18, 42 32 C40 42, 30 44, 24 42 C16 44, 8 42, 6 34 Z" fill="url(#${gid})" stroke="#4c2c73" stroke-width="1.5"/>
       <path d="M10 14 Q24 22 38 14 M8 32 Q24 24 40 32" fill="none" stroke="#6d3fa6" stroke-width="1.2" opacity="0.55"/>
       <ellipse cx="18" cy="23" rx="3" ry="1.8" fill="#c78bff"/>
       <ellipse cx="30" cy="23" rx="3" ry="1.8" fill="#c78bff"/>
@@ -330,76 +332,34 @@
   }
 
   // --- ПОДДЕРЖКА КАСТОМНОЙ ГРАФИКИ ИЗ ПАПКИ assets/ ---
-  // Если положишь в папку assets/ файлы .webp или .png с нужными именами
-  // (см. assets/README.txt), игра автоматически подменит ими SVG.
-  const loadedSprites = Object.create(null);
-
-  // Список ключей, которые автоматически проверяются при старте (один раз, без мерцания)
-  const PROBE_KEYS = [
-    // Фоны биомов (bg_catacombs — псевдоним для 1-го биома)
-    'bg_catacombs', 'bg_biome_1', 'bg_biome_2', 'bg_biome_3',
-    // Герои: стойка (idle) и кадр удара (atk)
-    'crusader_idle', 'crusader_atk',
-    'plague_idle', 'plague_atk',
-    'necromancer_idle', 'necromancer_atk',
-    // Враги: стойка и удар
-    'spearman_idle', 'spearman_atk',
-    'cultist_idle', 'cultist_atk',
-    'ghoul_idle', 'ghoul_atk',
-    'executioner_idle', 'executioner_atk',
-    'rat_idle', 'rat_atk',
-    'spider_idle', 'spider_atk',
-    'alchemist_idle', 'alchemist_atk',
-    'warden_idle', 'warden_atk',
-    'shade_idle', 'shade_atk',
-    'fanatic_idle', 'fanatic_atk',
-    'acolyte_idle', 'acolyte_atk',
-    'boss_knight_idle', 'boss_knight_atk',
-    'boss_plague_idle', 'boss_plague_atk',
-    'boss_lich_idle', 'boss_lich_atk',
-    // Предметы: мечи (Крестоносец), колбы (Доктор), магия (Некромант)
-    'sword_1', 'sword_2', 'sword_3', 'sword_4', 'sword_5',
-    'plague_1', 'plague_2', 'plague_3', 'plague_4', 'plague_5',
-    'necro_1', 'necro_2', 'necro_3', 'necro_4', 'necro_5',
-    // Зелья и факелы (поддерживаются оба варианта имён)
-    'potion_1', 'potion_2', 'potion_3', 'potion_4', 'potion_5',
-    'heal_1', 'heal_2', 'heal_3', 'heal_4', 'heal_5',
-    'torch_1', 'torch_2', 'torch_3', 'torch_4', 'torch_5',
-    'light_1', 'light_2', 'light_3', 'light_4', 'light_5',
-    // Побочные предметы
-    'shield_1', 'shield_2', 'shield_3',
-    'salt_1', 'salt_2', 'salt_3',
-    'coin_1', 'coin_2', 'coin_3',
-    // Генераторы
-    'gen_anvil', 'gen_crusader', 'gen_plague', 'gen_necromancer',
-    'gen_satchel', 'gen_heal', 'gen_brazier', 'gen_light'
+  // Чтобы в консоли не было лишних 404-ошибок (важно для модерации Яндекс Игр),
+  // добавляй сюда имена файлов, которые реально положил в папку assets/.
+  // Пример:
+  //   'bg_catacombs.webp', 'crusader_idle.webp', 'crusader_atk.webp',
+  //   'executioner_idle.webp', 'executioner_atk.webp', 'sword_1.webp'
+  const CUSTOM_ASSETS = [
   ];
 
-  function probeSingleKey(key, onFound) {
-    const imgWebp = new Image();
-    imgWebp.onload = () => {
-      loadedSprites[key] = `assets/${key}.webp`;
-      if (onFound) onFound(key);
-    };
-    imgWebp.onerror = () => {
-      const imgPng = new Image();
-      imgPng.onload = () => {
-        loadedSprites[key] = `assets/${key}.png`;
-        if (onFound) onFound(key);
-      };
-      imgPng.src = `assets/${key}.png`;
-    };
-    imgWebp.src = `assets/${key}.webp`;
-  }
+  const loadedSprites = Object.create(null);
 
   function preloadCustomAssets(onAnyLoaded) {
+    if (!CUSTOM_ASSETS.length) return;
     let timer = null;
     const notify = () => {
       if (!onAnyLoaded) return;
       clearTimeout(timer);
-      timer = setTimeout(onAnyLoaded, 60);
+      timer = setTimeout(onAnyLoaded, 50);
     };
-    PROBE_KEYS.forEach((k) => probeSingleKey(k, notify));
+    CUSTOM_ASSETS.forEach((filename) => {
+      const key = filename.replace(/\.(webp|png|jpg|jpeg)$/i, '');
+      const url = `assets/${filename}`;
+      const img = new Image();
+      img.onload = () => {
+        loadedSprites[key] = url;
+        notify();
+      };
+      img.src = url;
+    });
   }
 
   function getSpriteUrl(...keys) {
