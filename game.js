@@ -713,6 +713,8 @@
           if (state.enemy.hp <= 0) {
             handleEnemyDeath();
             renderAll();
+            setTimeout(() => { if (state.board[toIdx]) state.board[toIdx].pop = false; }, 340);
+            if (tutorial.active && tutorial.step === 0) advanceTutorial(1);
             return;
           }
         }
@@ -830,7 +832,7 @@
         spawnFloat(`+${info.armor} БРОНЯ`, '26%', '30%', '#7e96b5', false);
       }
       renderAll();
-      tickEnemyCountdown(1);
+      // Shield pushes enemy back and does NOT tick enemy countdown!
     } else if (item.chain === 'salt') {
       const info = getItemInfo('salt', item.lvl);
       state.board[idx] = null;
@@ -1175,6 +1177,7 @@
           <div class="class-info"><h3>${r.name}</h3><p>${r.desc}</p></div>`;
         card.addEventListener('click', () => {
           state.relics.push(id);
+          if (id === 'monk' && state.torch < 35) setTorch(35);
           sfx.merge(4);
           modal.classList.remove('open');
           renderAll();
